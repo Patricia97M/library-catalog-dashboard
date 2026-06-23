@@ -1,9 +1,11 @@
+import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import {
   TokenPayload,
   TokenService,
 } from '../../domain/user/services/token-service.interface';
 
+@Injectable()
 export class JwtTokenService implements TokenService {
   constructor(private readonly jwtService: JwtService) {}
 

@@ -1,0 +1,22 @@
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[NestFactory] [39m[32mStarting Nest application...[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAppModule dependencies initialized[39m[38;5;3m +15ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mJwtModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mBookModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mAuthModule dependencies initialized[39m[38;5;3m +1ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[InstanceLoader] [39m[32mDashboardModule dependencies initialized[39m[38;5;3m +0ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mBooksController {/books}:[39m[38;5;3m +32ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/books, POST} route[39m[38;5;3m +4ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/books, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/books/:id, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/books/:id, PUT} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/books/:id, DELETE} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/books/:id/stock, PATCH} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/books/:id/discontinue, PATCH} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mAuthController {/auth}:[39m[38;5;3m +1ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/register, POST} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/auth/login, POST} route[39m[38;5;3m +0ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RoutesResolver] [39m[32mDashboardController {/dashboard}:[39m[38;5;3m +0ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[RouterExplorer] [39m[32mMapped {/dashboard/kpis, GET} route[39m[38;5;3m +1ms[39m
+[32m[Nest] 30036  - [39m06/23/2026, 4:01:49 PM [32m    LOG[39m [38;5;3m[NestApplication] [39m[32mNest application successfully started[39m[38;5;3m +3ms[39m
+[33m[Nest] 30036  - [39m06/23/2026, 4:13:15 PM [33m   WARN[39m [38;5;3m[GlobalExceptionFilter] [39m[33mDomainError: INVALID_ISBN – Invalid ISBN-13 checksum[39m
+[33m[Nest] 30036  - [39m06/23/2026, 4:17:23 PM [33m   WARN[39m [38;5;3m[GlobalExceptionFilter] [39m[33mDomainError: INVALID_ISBN – Invalid ISBN-13 checksum[39m
