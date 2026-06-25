@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useGetBooksQuery, useDeleteBookMutation, useDiscontinueBookMutation } from './booksApi'
 import BookStatusBadge from './components/BookStatusBadge'
 import DiscontinueDialog from './components/DiscontinueDialog'
+import ConfirmDialog from '../../shared/components/ConfirmDialog'
 import Pagination from '../../shared/components/Pagination'
 import Select from '../../shared/components/Select'
 import LoadingSpinner from '../../shared/components/LoadingSpinner'
@@ -292,9 +293,16 @@ export default function BookListPage() {
 
       <Pagination page={page} totalPages={totalPages} onPageChange={(p) => updateParams({ page: String(p) })} />
 
-      <DiscontinueDialog
+      <ConfirmDialog
         open={deleteId !== null}
-        bookTitle={deleteBookItem?.title ?? ''}
+        title="Eliminar Libro"
+        message={
+          <span>
+            ¿Estás seguro de que querés eliminar <strong>{deleteBookItem?.title ?? ''}</strong>? Esta acción no se puede deshacer.
+          </span>
+        }
+        confirmLabel="Eliminar"
+        confirmVariant="danger"
         onConfirm={() => deleteId && handleDelete(deleteId)}
         onCancel={() => setDeleteId(null)}
         loading={isDeleting}

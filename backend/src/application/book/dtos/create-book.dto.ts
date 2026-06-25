@@ -1,4 +1,4 @@
-import { IsString, IsEnum, IsNumber, IsOptional, Min } from 'class-validator';
+import { IsString, IsEnum, IsNumber, IsOptional, IsDateString, Min } from 'class-validator';
 import { Format } from '../../../domain/book/enums/format.enum';
 import { StockType } from '../../../domain/book/enums/stock-type.enum';
 
@@ -22,7 +22,7 @@ export class CreateBookDto {
   stockType!: StockType;
 
   @IsNumber()
-  @Min(0)
+  @Min(0.01)
   price!: number;
 
   @IsOptional()
@@ -30,6 +30,6 @@ export class CreateBookDto {
   @Min(0)
   stock?: number;
 
-  @IsString()
+  @IsDateString()
   publicationDate!: string;
 }

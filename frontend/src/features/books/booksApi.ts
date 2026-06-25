@@ -12,6 +12,8 @@ interface BooksQueryParams {
   limit?: number
   author?: string
   category?: string
+  status?: string
+  stockType?: string
   minPrice?: number
   maxPrice?: number
   search?: string
@@ -52,7 +54,7 @@ const booksApi = baseApi.injectEndpoints({
     updateBook: builder.mutation<Book, { id: string; data: UpdateBookDto }>({
       query: ({ id, data }) => ({
         url: `/books/${id}`,
-        method: 'PUT',
+        method: 'PATCH',
         body: data,
       }),
       invalidatesTags: (_result, _error, { id }) => [

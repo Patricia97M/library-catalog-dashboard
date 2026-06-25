@@ -2,7 +2,6 @@ import {
   Controller,
   Get,
   Post,
-  Put,
   Delete,
   Patch,
   Param,
@@ -87,7 +86,7 @@ export class BooksController {
     return this.getBook(id);
   }
 
-  @Put(':id')
+  @Patch(':id')
   @ApiOperation({ summary: 'Update a book' })
   async update(
     @Param('id') id: string,

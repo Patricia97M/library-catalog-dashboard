@@ -12,6 +12,25 @@ import { AuthController } from '../http/controllers/auth.controller';
 import { JwtAuthGuard } from '../http/guards/jwt-auth.guard';
 import { AdminGuard } from '../http/guards/admin.guard';
 
+function parseJwtExpiration(value: string | undefined): number {
+  if (!value) return 3600;
+  const match = value.match(/^(\d+)([smhd])$/);
+  if (!match) return 3600;
+  const num = parseInt(match[1], 10);
+  switch (match[2]) {
+    case 's':
+      return num;
+    case 'm':
+      return num * 60;
+    case 'h':
+      return num * 3600;
+    case 'd':
+      return num * 86400;
+    default:
+      return 3600;
+  }
+}
+
 const userRepositoryProvider = {
   provide: 'UserRepository',
   useClass: InMemoryUserRepository,
@@ -47,7 +66,9 @@ const loginUseCaseProvider = {
   imports: [
     JwtModule.register({
       secret: process.env.JWT_SECRET ?? 'dev-secret-change-in-production',
-      signOptions: { expiresIn: '24h' },
+      signOptions: {
+        expiresIn: parseJwtExpiration(process.env.JWT_EXPIRATION),
+      },
     }),
   ],
   controllers: [AuthController],

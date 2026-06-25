@@ -153,7 +153,7 @@ export default function BookCreatePage() {
             error={errors.isbn}
             disabled={isLoading}
             placeholder="978XXXXXXXXXX"
-            maxLength={13}
+            maxLength={17}
             required
           />
 

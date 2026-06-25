@@ -1,4 +1,4 @@
-import { IsString, IsEnum, IsNumber, IsOptional, Min } from 'class-validator';
+import { IsString, IsEnum, IsNumber, IsOptional, IsDateString, Min } from 'class-validator';
 import { Format } from '../../../domain/book/enums/format.enum';
 
 export class UpdateBookDto {
@@ -20,10 +20,10 @@ export class UpdateBookDto {
 
   @IsOptional()
   @IsNumber()
-  @Min(0)
+  @Min(0.01)
   price?: number;
 
   @IsOptional()
-  @IsString()
+  @IsDateString()
   publicationDate?: string;
 }

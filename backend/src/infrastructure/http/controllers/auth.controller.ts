@@ -25,7 +25,7 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: 'Register a new admin user' })
-  @ApiBody({ type: Object })
+  @ApiBody({ type: RegisterDto })
   @ApiResponse({ status: 201, description: 'User registered' })
   @ApiResponse({ status: 409, description: 'Email already registered' })
   async register(@Body() dto: RegisterDto): Promise<AuthResponseDto> {
@@ -35,7 +35,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login and get JWT token' })
-  @ApiBody({ type: Object })
+  @ApiBody({ type: LoginDto })
   @ApiResponse({ status: 200, description: 'Login successful' })
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
   async login(@Body() dto: LoginDto): Promise<AuthResponseDto> {
