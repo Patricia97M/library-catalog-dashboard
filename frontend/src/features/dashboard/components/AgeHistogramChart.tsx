@@ -1,20 +1,13 @@
-import { useMemo } from 'react'
 import BarChartWrapper from '../../../shared/charts/BarChartWrapper'
 import type { AgeItem } from '../../../types/api'
+import { selectAgeChartData } from '../dashboardSelectors'
 
 interface AgeHistogramChartProps {
   data: AgeItem[]
 }
 
 export default function AgeHistogramChart({ data }: AgeHistogramChartProps) {
-  const chartData = useMemo(
-    () =>
-      data.map((item) => ({
-        name: String(item.year),
-        value: item.count,
-      })),
-    [data],
-  )
+  const chartData = selectAgeChartData(data)
 
   return (
     <BarChartWrapper
