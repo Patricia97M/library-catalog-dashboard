@@ -1,114 +1,133 @@
-# library-catalog-dashboard
+# Sistema de gestion de catalogo
 
-Panel de control integral para la gestión y el análisis del inventario de la biblioteca, desarrollado con NestJS, React, TypeScript, Redux Toolkit y Docker, siguiendo los principios de Clean Architecture + Hexagonal (Ports & Adapters).
-
----
-
-## Arquitectura de Software
-
-### Backend — Clean Architecture + Hexagonal
-
-```
-┌─────────────────────────────────────────────────────┐
-│                  Infrastructure                      │
-│  (Controllers, Guards, Filters, InMemoryRepos,       │
-│   Auth/JWT, Modules de NestJS)                       │
-├─────────────────────────────────────────────────────┤
-│                  Application                         │
-│  (Use Cases, DTOs, Mappers)                          │
-├─────────────────────────────────────────────────────┤
-│                  Domain                              │
-│  (Entities, Value Objects, Enums, Ports, Services)   │
-└─────────────────────────────────────────────────────┘
-```
-
-**Principios aplicados:**
-
-1. **Dominio puro**: La capa `domain/` no tiene dependencias de NestJS ni de librerías externas. Solo TypeScript puro. Contiene entidades (Book, User, StockMovement), Value Objects inmutables (ISBN, Price, Stock, Email, BookId, UserId), puertos/interfaces (BookRepository, etc.) y servicios de dominio puros (book-status.service).
-
-2. **Aplicación como coordinador**: La capa `application/` depende solo del dominio. Los Use Cases son funciones factory que reciben interfaces de puertos, coordinan la lógica de negocio y devuelven DTOs.
-
-3. **Infraestructura desacoplada**: La capa `infrastructure/` implementa los puertos definidos en dominio. Los controladores REST, guards JWT, filtros de error, y repositorios en memoria son adaptadores intercambiables. Migrar a PostgreSQL/Prisma solo requiere escribir un nuevo adaptador sin tocar dominio ni aplicación.
-
-**Patrones de diseño:**
-
-- **Repository Pattern**: Abstracción completa del acceso a datos.
-- **Value Object Pattern**: Objetos inmutables con validación de negocio.
-- **Dependency Injection**: Inversión de control mediante el DI de NestJS.
-- **Factory Functions**: Use Cases como closures que reciben dependencias.
-
-### Frontend — Feature-First + Domain-Driven UI
-
-```
-src/
-├── api/              # RTK Query base configuration
-├── components/       # Layout, ProtectedRoute
-├── features/
-│   ├── auth/         # Auth feature (login, register)
-│   ├── books/        # Books feature (CRUD, list, detail)
-│   └── dashboard/    # Dashboard feature (KPIs, charts, filters)
-├── hooks/            # Custom hooks (useAuth)
-├── router/           # React Router configuration
-├── shared/
-│   ├── charts/       # Chart wrappers (recharts abstraction)
-│   └── components/   # Shared UI components
-├── store/            # Redux store (auth slice)
-├── types/            # TypeScript types/interfaces
-└── utils/            # Utilities (error messages)
-```
-
-La librería de gráficos (recharts) está envuelta en componentes Wrapper propios (BarChartWrapper, PieChartWrapper) para evitar el acoplamiento directo del Dashboard a la API de la librería externa.
+Sistema de gestion de catalogo y analitica para una biblioteca, desarrollado con NestJS, React, TypeScript, Redux Toolkit y Docker, siguiendo Clean Architecture + Hexagonal Architecture.
 
 ---
 
-## Requisitos Técnicos
+## Resumen
 
-### Backend (NestJS + TypeScript)
+La aplicacion resuelve dos necesidades en una sola plataforma:
+
+- control operativo del catalogo de libros
+- analitica centralizada para decisiones de adquisicion y stock
+
+---
+
+## Arquitectura
+
+### Backend
+
+El backend esta organizado en tres capas:
+
+- `domain`: entidades, value objects, enums, servicios y puertos
+- `application`: casos de uso, DTOs y mappers
+- `infrastructure`: controladores, guards, filtros, seeders y repositorios en memoria
+
+### Frontend
+
+El frontend sigue un enfoque feature-first:
+
+- `features/auth`
+- `features/books`
+- `features/dashboard`
+- `shared/components`
+- `shared/charts`
+- `utils`
+
+La libreria de graficos esta encapsulada en wrappers propios para evitar acoplamiento directo con la libreria externa.
+
+---
+
+## Decisiones de Diseño
+
+### 1. `format` y `stockType` son conceptos distintos
+
+- `format` representa la presentacion editorial: `HARDCOVER`, `PAPERBACK` o `EBOOK`.
+- `stockType` representa la logica de inventario: `PHYSICAL` o `DIGITAL`.
+- No se implementa conversion fisico -> digital como flujo normal de edicion.
+- En libros fisicos, el formato solo puede alternar entre tapa dura y tapa blanda.
+- En libros digitales, el formato queda fijo en `EBOOK`.
+
+Motivo: el enunciado separa catalogo y stock. Mezclar ambos en una misma edicion vuelve ambiguas las validaciones de precio, stock y dashboard.
+
+### 2. El stock es materializado
+
+- El stock no se deriva de movimientos.
+- `StockMovement` es historial de auditoria, no event sourcing.
+- Los libros fisicos actualizan stock con un delta.
+- Los libros digitales mantienen stock forzado internamente.
+
+Motivo: el MVP prioriza simplicidad, lectura rapida y consistencia de reglas.
+
+### 3. El estado se calcula en el dominio
+
+- `AVAILABLE`, `LOW_STOCK`, `OUT_OF_STOCK` y `DISCONTINUED` se calculan o asignan desde la entidad.
+- El cliente no puede enviar el estado.
+- `DISCONTINUED` es terminal y bloquea mutaciones.
+
+Motivo: evita inconsistencias entre UI, API y persistencia.
+
+### 4. El dashboard es reactivo
+
+- Los filtros por autor, categoria y rango de precios viven en el estado del frontend.
+- Esos filtros actualizan al mismo tiempo la tabla y los graficos.
+- Se aplica debounce para evitar llamadas innecesarias.
+
+Motivo: cumple el enunciado de analitica reactiva y mejora la experiencia de uso.
+
+### 5. Los errores se estandarizan
+
+- La API responde con formato tipo Problem Details.
+- El frontend traduce codigos de dominio y mensajes de validacion a textos legibles.
+- Un `400` de Nest no se muestra crudo en la UI.
+
+Motivo: mejora la claridad de errores durante la demo y en uso real.
+
+### 6. Swagger y README cubren la documentacion
+
+- Swagger documenta DTOs, ejemplos y errores relevantes.
+- Este README resume arquitectura, reglas y decisiones.
+
+---
+
+## Requisitos Tecnicos
+
+### Backend
 
 - Clean Architecture con capas Domain / Application / Infrastructure
-- Patrón Repositorio con implementación en memoria
+- Patrón Repositorio con implementacion en memoria
 - Reglas de negocio inmutables en la capa de dominio
-- Validación estricta con `class-validator` + `class-transformer`
-- Global Exception Filter con formato RFC 7807 (Problem Details)
-- Documentación OpenAPI/Swagger
-- Autenticación JWT con bcrypt (salt rounds: 12)
-- Guards de autorización (JwtAuthGuard + AdminGuard)
+- Validacion con `class-validator` + `class-transformer`
+- Global Exception Filter con formato RFC 7807
+- Swagger/OpenAPI en `/api/docs`
+- Autenticacion JWT con bcrypt
+- Guards de autorizacion (`JwtAuthGuard` + `AdminGuard`)
 
-### Frontend (React + TypeScript + Redux Toolkit)
+### Frontend
 
-- Feature-First organización de carpetas
-- RTK Query para manejo de estado asíncrono
-- Selectores memorizados con `createSelector` (Reselect)
+- Feature-first organizacion de carpetas
+- RTK Query para estado asincrono
+- Selectores memorizados con `createSelector`
 - Lazy loading con `React.lazy` y `Suspense`
-- Token JWT en cabeceras via `prepareHeaders` en baseApi
-- Rutas protegidas con redirect a /login
-- Dashboard analítico con 4 visualizaciones (KPI, pie, bar, histograma)
+- Rutas protegidas
+- Dashboard analitico con 4 visualizaciones
 
 ---
 
-## Instrucciones de Ejecución
+## Instrucciones de Ejecucion
 
-### Prerrequisitos
+### Requisitos
 
-- Docker y Docker Compose instalados
+- Docker
+- Docker Compose
 
-### Levantar el entorno completo
+### Levantar el entorno
 
 ```bash
 docker compose up --build
 ```
 
-Este comando construye y levanta ambos contenedores (backend y frontend) simultáneamente con sus redes de comunicación.
-
-Al iniciar, el backend carga automaticamente datos de demo en memoria:
-
-- Usuario administrador: `admin@example.com`
-- Password: `Str0ng!Pass#2026`
-- Catalogo inicial de libros: varios ejemplos con ISBN-13 validos y estados variados
-
-Si reinicias los contenedores, el seed se vuelve a cargar porque la persistencia es en memoria.
-
-### URLs del sistema
+### URLs
 
 | Servicio        | URL                          |
 | --------------- | ---------------------------- |
@@ -119,35 +138,54 @@ Si reinicias los contenedores, el seed se vuelve a cargar porque la persistencia
 
 ---
 
-## Reglas de Negocio (Dominio)
+## Reglas de Negocio
 
-1. **Estado del libro**: Calculado dinámicamente según stock y formato (`AVAILABLE`, `LOW_STOCK`, `OUT_OF_STOCK`, `DISCONTINUED`). No puede ser alterado por el cliente.
-2. **Formato Digital**: Stock forzado a 9999, siempre `AVAILABLE`, precio máximo \$25.00.
-3. **Precio mínimo**: Ningún libro puede registrarse con precio menor o igual a 0.
-4. **Inmutabilidad DISCONTINUED**: Una vez descontinuado, se bloquean las mutaciones de stock, metadatos y eliminación.
-5. **ISBN-13**: Validación de formato y checksum en el Value Object.
+1. El estado del libro se calcula dinamicamente segun stock y tipo de stock.
+2. Si el formato es digital, el stock se fuerza internamente, el estado es siempre disponible y el precio tiene maximo 25.00.
+3. Ningun libro puede registrarse con precio menor o igual a 0.
+4. Un libro descontinuado no puede mutar stock, metadatos ni eliminarse fisicamente.
+5. El ISBN debe ser valido y pasar checksum ISBN-13.
 
 ---
 
-## Endpoints de la API
+## API
 
-| Método | Ruta                         | Auth      | Descripción                        |
-| ------ | ---------------------------- | --------- | ---------------------------------- |
-| POST   | `/api/auth/register`         | No        | Registro de usuario administrador  |
-| POST   | `/api/auth/login`            | No        | Inicio de sesión (devuelve JWT)    |
-| GET    | `/api/books`                 | JWT+ADMIN | Listar libros (paginado, filtrado) |
-| GET    | `/api/books/:id`             | JWT+ADMIN | Obtener libro por ID               |
-| POST   | `/api/books`                 | JWT+ADMIN | Crear libro                        |
-| PUT    | `/api/books/:id`             | JWT+ADMIN | Actualizar libro                   |
-| DELETE | `/api/books/:id`             | JWT+ADMIN | Eliminar libro                     |
-| PATCH  | `/api/books/:id/stock`       | JWT+ADMIN | Actualizar stock (delta)           |
-| PATCH  | `/api/books/:id/discontinue` | JWT+ADMIN | Descontinuar libro (terminal)      |
-| GET    | `/api/dashboard/kpis`        | JWT+ADMIN | KPIs del dashboard (con filtros)   |
+### Auth
 
-### Dashboard KPIs
+- `POST /api/auth/register`
+- `POST /api/auth/login`
 
-- **Valor Financiero Total**: Sumatoria de (precio × stock) de libros físicos
-- **Índice de Alerta**: Conteo de títulos en estado `LOW_STOCK` + `OUT_OF_STOCK`
-- **Distribución por Categoría**: Gráfico de dona
-- **Stock por Formato**: Barras agrupadas (HARDCOVER vs PAPERBACK)
-- **Antigüedad del Catálogo**: Histograma por año de publicación
+### Books
+
+- `GET /api/books`
+- `GET /api/books/:id`
+- `POST /api/books`
+- `PATCH /api/books/:id`
+- `DELETE /api/books/:id`
+- `PATCH /api/books/:id/stock`
+- `PATCH /api/books/:id/discontinue`
+
+### Dashboard
+
+- `GET /api/dashboard/kpis`
+
+---
+
+## Dashboard KPIs
+
+- Valor financiero total: suma de `(precio * stock)` de libros fisicos
+- Indice de alerta: cantidad de titulos en `LOW_STOCK` + `OUT_OF_STOCK`
+- Distribucion por categoria: grafico de dona
+- Relacion formato vs stock real: barras agrupadas para tapa dura vs tapa blanda
+- Distribucion de antiguedad: linea temporal / histograma por ano de publicacion
+
+---
+
+## Seed de Demo
+
+Al iniciar el backend, se cargan datos de ejemplo en memoria.
+
+- Usuario administrador: `admin@example.com`
+- Password: `Str0ng!Pass#2026`
+
+El seed se vuelve a cargar si reinicias los contenedores, porque la persistencia es temporal.

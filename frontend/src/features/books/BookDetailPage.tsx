@@ -207,28 +207,25 @@ export default function BookDetailPage() {
                     Actualizar stock
                   </button>
                 )}
-
                 <button
                   onClick={() => setShowDiscontinueDialog(true)}
                   className="rounded-xl border border-amber-200 bg-white px-4 py-2.5 text-sm font-semibold text-amber-700 transition hover:bg-amber-50"
                 >
                   Descontinuar
                 </button>
+                <Link
+                  to={`/books/${id}/edit`}
+                  className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Editar
+                </Link>
+                <button
+                  onClick={() => setShowDeleteDialog(true)}
+                  className="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50"
+                >
+                  Eliminar
+                </button>{" "}
               </>
-            )}
-            <Link
-              to={`/books/${id}/edit`}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Editar
-            </Link>
-            {!isDiscontinued && (
-              <button
-                onClick={() => setShowDeleteDialog(true)}
-                className="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50"
-              >
-                Eliminar
-              </button>
             )}
           </div>
 

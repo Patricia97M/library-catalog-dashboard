@@ -357,14 +357,15 @@ export default function BookListPage() {
                         >
                           Ver
                         </Link>
-                        <Link
-                          to={`/books/${book.id}/edit`}
-                          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
-                        >
-                          Editar
-                        </Link>
+
                         {book.status !== "DISCONTINUED" && (
                           <>
+                            <Link
+                              to={`/books/${book.id}/edit`}
+                              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+                            >
+                              Editar
+                            </Link>
                             <button
                               onClick={() => setDiscontinueId(book.id)}
                               className="rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-xs font-medium text-amber-700 transition hover:bg-amber-50"
