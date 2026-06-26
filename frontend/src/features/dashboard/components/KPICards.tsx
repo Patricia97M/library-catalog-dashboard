@@ -47,88 +47,49 @@ function WarningIcon() {
   )
 }
 
-function ErrorIcon() {
-  return (
-    <svg
-      className="w-6 h-6 text-red-500"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      viewBox="0 0 24 24"
-    >
-      <circle cx="12" cy="12" r="10" />
-      <path strokeLinecap="round" d="M15 9l-6 6M9 9l6 6" />
-    </svg>
-  )
-}
-
-function BellIcon() {
-  return (
-    <svg
-      className="w-6 h-6 text-purple-500"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-      />
-    </svg>
-  )
-}
-
 export default function KPICards({ data }: KPICardsProps) {
   const cards = [
     {
       label: 'Valor Total del Inventario',
       value: formatCurrency(data.totalInventoryValue),
       icon: <DollarIcon />,
-      bgColor: 'bg-blue-50',
-      borderColor: 'border-blue-200',
+      bgColor: 'from-blue-50 to-sky-50',
+      borderColor: 'border-blue-100',
     },
     {
-      label: 'Stock Bajo',
-      value: data.alertIndex.lowStock,
-      icon: <WarningIcon />,
-      bgColor: 'bg-amber-50',
-      borderColor: 'border-amber-200',
-    },
-    {
-      label: 'Sin Stock',
-      value: data.alertIndex.outOfStock,
-      icon: <ErrorIcon />,
-      bgColor: 'bg-red-50',
-      borderColor: 'border-red-200',
-    },
-    {
-      label: 'Total Alertas',
+      label: 'Indice de Alerta',
       value: data.alertIndex.total,
-      icon: <BellIcon />,
-      bgColor: 'bg-purple-50',
-      borderColor: 'border-purple-200',
+      icon: <WarningIcon />,
+      bgColor: 'from-amber-50 to-amber-100/70',
+      borderColor: 'border-amber-100',
+      detail: `${data.alertIndex.lowStock} bajo stock + ${data.alertIndex.outOfStock} agotados`,
     },
   ]
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {cards.map((card) => (
         <div
           key={card.label}
-          className={`rounded-lg border ${card.borderColor} ${card.bgColor} p-4 shadow-sm`}
+          className={`rounded-3xl border ${card.borderColor} bg-gradient-to-br ${card.bgColor} p-5 shadow-[0_18px_50px_rgba(15,23,42,0.06)]`}
         >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">
                 {card.label}
               </p>
-              <p className="mt-1 text-2xl font-bold text-gray-900">
+              <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900">
                 {card.value}
               </p>
+              {'detail' in card && (
+                <p className="mt-2 text-sm font-medium text-slate-600">
+                  {card.detail}
+                </p>
+              )}
             </div>
-            <div className="flex-shrink-0">{card.icon}</div>
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/75 text-slate-800 shadow-sm">
+              {card.icon}
+            </div>
           </div>
         </div>
       ))}

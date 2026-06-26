@@ -17,6 +17,14 @@ import {
   ApiOperation,
   ApiBearerAuth,
   ApiQuery,
+  ApiOkResponse,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiBadRequestResponse,
+  ApiUnauthorizedResponse,
+  ApiForbiddenResponse,
+  ApiNotFoundResponse,
+  ApiConflictResponse,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { AdminGuard } from '../guards/admin.guard';
@@ -24,7 +32,12 @@ import { CreateBookDto } from '../../../application/book/dtos/create-book.dto';
 import { UpdateBookDto } from '../../../application/book/dtos/update-book.dto';
 import { UpdateStockDto } from '../../../application/book/dtos/update-stock.dto';
 import { ListBooksQueryDto } from '../../../application/book/dtos/list-books-query.dto';
-import type { BookResponseDto } from '../../../application/book/dtos/book-response.dto';
+import { BookResponseDto } from '../../../application/book/dtos/book-response.dto';
+import { PaginatedBooksResponseDto } from '../../../application/common/dtos/paginated-result.dto';
+import { ProblemDetailsDto } from '../../../application/common/dtos/problem-details.dto';
+import { BookStatus } from '../../../domain/book/enums/book-status.enum';
+import { Format } from '../../../domain/book/enums/format.enum';
+import { StockType } from '../../../domain/book/enums/stock-type.enum';
 
 @ApiTags('Books')
 @ApiBearerAuth()
@@ -61,6 +74,10 @@ export class BooksController {
 
   @Post()
   @ApiOperation({ summary: 'Create a new book' })
+  @ApiCreatedResponse({ type: BookResponseDto, description: 'Book created successfully' })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto, description: 'Validation error' })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   async create(@Body() dto: CreateBookDto): Promise<BookResponseDto> {
     return this.createBook(dto);
   }
@@ -71,23 +88,40 @@ export class BooksController {
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'author', required: false })
   @ApiQuery({ name: 'category', required: false })
+  @ApiQuery({ name: 'status', required: false, enum: BookStatus })
+  @ApiQuery({ name: 'format', required: false, enum: Format })
+  @ApiQuery({ name: 'stockType', required: false, enum: StockType })
   @ApiQuery({ name: 'minPrice', required: false, type: Number })
   @ApiQuery({ name: 'maxPrice', required: false, type: Number })
   @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'sortBy', required: false })
   @ApiQuery({ name: 'order', required: false, enum: ['asc', 'desc'] })
-  async list(@Query() query: ListBooksQueryDto) {
+  @ApiOkResponse({ type: PaginatedBooksResponseDto })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
+  async list(
+    @Query() query: ListBooksQueryDto,
+  ): Promise<{ data: BookResponseDto[]; meta: { total: number; page: number; limit: number } }> {
     return this.listBooks(query);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a book by ID' })
+  @ApiOkResponse({ type: BookResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   async getById(@Param('id') id: string): Promise<BookResponseDto> {
     return this.getBook(id);
   }
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a book' })
+  @ApiOkResponse({ type: BookResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateBookDto,
@@ -98,12 +132,25 @@ export class BooksController {
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a book' })
+  @ApiNoContentResponse({ description: 'Book deleted successfully' })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiConflictResponse({
+    type: ProblemDetailsDto,
+    description: 'Cannot delete a discontinued book',
+  })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   async delete(@Param('id') id: string): Promise<void> {
     return this.deleteBook(id);
   }
 
   @Patch(':id/stock')
   @ApiOperation({ summary: 'Update stock (delta)' })
+  @ApiOkResponse({ type: BookResponseDto })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   async updateStock(
     @Param('id') id: string,
     @Body() dto: UpdateStockDto,
@@ -113,6 +160,10 @@ export class BooksController {
 
   @Patch(':id/discontinue')
   @ApiOperation({ summary: 'Discontinue a book (terminal)' })
+  @ApiOkResponse({ type: BookResponseDto })
+  @ApiNotFoundResponse({ type: ProblemDetailsDto })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   async discontinue(@Param('id') id: string): Promise<BookResponseDto> {
     return this.discontinueBook(id);
   }

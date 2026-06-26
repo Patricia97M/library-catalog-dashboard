@@ -6,10 +6,20 @@ import {
   HttpStatus,
   Inject,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiBody, ApiResponse } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBody,
+  ApiCreatedResponse,
+  ApiConflictResponse,
+  ApiOkResponse,
+  ApiUnauthorizedResponse,
+  ApiBadRequestResponse,
+} from '@nestjs/swagger';
 import { RegisterDto } from '../../../application/auth/dtos/register.dto';
 import { LoginDto } from '../../../application/auth/dtos/login.dto';
-import type { AuthResponseDto } from '../../../application/auth/dtos/auth-response.dto';
+import { AuthResponseDto } from '../../../application/auth/dtos/auth-response.dto';
+import { ProblemDetailsDto } from '../../../application/common/dtos/problem-details.dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -26,8 +36,9 @@ export class AuthController {
   @Post('register')
   @ApiOperation({ summary: 'Register a new admin user' })
   @ApiBody({ type: RegisterDto })
-  @ApiResponse({ status: 201, description: 'User registered' })
-  @ApiResponse({ status: 409, description: 'Email already registered' })
+  @ApiCreatedResponse({ type: AuthResponseDto, description: 'User registered' })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto, description: 'Validation error' })
+  @ApiConflictResponse({ type: ProblemDetailsDto, description: 'Email already registered' })
   async register(@Body() dto: RegisterDto): Promise<AuthResponseDto> {
     return this.registerHandler(dto);
   }
@@ -36,8 +47,9 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Login and get JWT token' })
   @ApiBody({ type: LoginDto })
-  @ApiResponse({ status: 200, description: 'Login successful' })
-  @ApiResponse({ status: 401, description: 'Invalid credentials' })
+  @ApiOkResponse({ type: AuthResponseDto, description: 'Login successful' })
+  @ApiBadRequestResponse({ type: ProblemDetailsDto, description: 'Validation error' })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto, description: 'Invalid credentials' })
   async login(@Body() dto: LoginDto): Promise<AuthResponseDto> {
     return this.loginHandler(dto);
   }

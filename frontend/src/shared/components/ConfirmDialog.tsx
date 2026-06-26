@@ -1,9 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import Modal from './Modal'
 
 interface ConfirmDialogProps {
   open: boolean
   title: string
   message: string | ReactNode
+  errorMessage?: string
   confirmLabel?: string
   cancelLabel?: string
   confirmVariant?: 'danger' | 'primary'
@@ -16,6 +18,7 @@ export default function ConfirmDialog({
   open,
   title,
   message,
+  errorMessage,
   confirmLabel = 'Confirmar',
   cancelLabel = 'Cancelar',
   confirmVariant = 'primary',
@@ -23,56 +26,45 @@ export default function ConfirmDialog({
   onCancel,
   loading = false,
 }: ConfirmDialogProps) {
-  const dialogRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!open) return
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCancel()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [open, onCancel])
-
-  useEffect(() => {
-    if (open) {
-      dialogRef.current?.focus()
-    }
-  }, [open])
-
-  if (!open) return null
-
   const confirmColors =
     confirmVariant === 'danger'
-      ? 'bg-red-600 hover:bg-red-700 disabled:bg-red-400'
-      : 'bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400'
+      ? 'bg-rose-600 hover:bg-rose-700 disabled:bg-rose-400'
+      : 'bg-slate-900 hover:bg-slate-800 disabled:bg-slate-500'
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div
-        ref={dialogRef}
-        tabIndex={-1}
-        className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6"
-      >
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">{title}</h2>
-        <div className="text-sm text-gray-600 mb-6">{message}</div>
+    <Modal open={open} onClose={onCancel} contentClassName="mx-auto max-w-md">
+      <div className="rounded-3xl border border-white/70 bg-white p-6 shadow-[0_30px_100px_rgba(15,23,42,0.25)]">
+        <h2 className="mb-2 text-lg font-semibold tracking-tight text-slate-900">
+          {title}
+        </h2>
+        <div className="mb-6 text-sm leading-6 text-slate-600">{message}</div>
+        {errorMessage && (
+          <div className="mb-5">
+            <div className="flex items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 shadow-sm">
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-rose-100 text-rose-700">
+                !
+              </span>
+              <span className="flex-1 leading-6">{errorMessage}</span>
+            </div>
+          </div>
+        )}
         <div className="flex justify-end gap-3">
           <button
             onClick={onCancel}
             disabled={loading}
-            className="px-4 py-2 text-sm rounded-md border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50"
+            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
           >
             {cancelLabel}
           </button>
           <button
             onClick={onConfirm}
             disabled={loading}
-            className={`px-4 py-2 text-sm rounded-md text-white disabled:opacity-50 ${confirmColors}`}
+            className={`rounded-xl px-4 py-2.5 text-sm font-medium text-white shadow-sm transition disabled:opacity-50 ${confirmColors}`}
           >
             {loading ? 'Procesando...' : confirmLabel}
           </button>
         </div>
       </div>
-    </div>
+    </Modal>
   )
 }

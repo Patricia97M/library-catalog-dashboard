@@ -16,6 +16,9 @@ export function listBooksUseCase(bookRepository: BookRepository): (
     const filters: BookFilters = {
       ...(query.author ? { author: query.author } : {}),
       ...(query.category ? { category: query.category } : {}),
+      ...(query.status ? { status: query.status } : {}),
+      ...(query.format ? { format: query.format } : {}),
+      ...(query.stockType ? { stockType: query.stockType } : {}),
       ...(query.minPrice !== undefined ? { minPrice: query.minPrice } : {}),
       ...(query.maxPrice !== undefined ? { maxPrice: query.maxPrice } : {}),
       ...(query.search ? { search: query.search } : {}),

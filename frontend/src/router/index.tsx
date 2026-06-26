@@ -15,8 +15,10 @@ function SuspenseWrapper({ children }: { children: React.ReactNode }) {
   return (
     <Suspense
       fallback={
-        <div className="flex items-center justify-center min-h-screen">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+        <div className="flex min-h-screen items-center justify-center">
+          <div className="rounded-2xl border border-white/70 bg-white/80 px-6 py-5 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur">
+            <div className="animate-spin rounded-full border-2 border-blue-500/20 border-t-blue-600 h-8 w-8" />
+          </div>
         </div>
       }
     >

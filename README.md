@@ -31,6 +31,7 @@ Panel de control integral para la gestión y el análisis del inventario de la b
 3. **Infraestructura desacoplada**: La capa `infrastructure/` implementa los puertos definidos en dominio. Los controladores REST, guards JWT, filtros de error, y repositorios en memoria son adaptadores intercambiables. Migrar a PostgreSQL/Prisma solo requiere escribir un nuevo adaptador sin tocar dominio ni aplicación.
 
 **Patrones de diseño:**
+
 - **Repository Pattern**: Abstracción completa del acceso a datos.
 - **Value Object Pattern**: Objetos inmutables con validación de negocio.
 - **Dependency Injection**: Inversión de control mediante el DI de NestJS.
@@ -63,6 +64,7 @@ La librería de gráficos (recharts) está envuelta en componentes Wrapper propi
 ## Requisitos Técnicos
 
 ### Backend (NestJS + TypeScript)
+
 - Clean Architecture con capas Domain / Application / Infrastructure
 - Patrón Repositorio con implementación en memoria
 - Reglas de negocio inmutables en la capa de dominio
@@ -73,6 +75,7 @@ La librería de gráficos (recharts) está envuelta en componentes Wrapper propi
 - Guards de autorización (JwtAuthGuard + AdminGuard)
 
 ### Frontend (React + TypeScript + Redux Toolkit)
+
 - Feature-First organización de carpetas
 - RTK Query para manejo de estado asíncrono
 - Selectores memorizados con `createSelector` (Reselect)
@@ -86,6 +89,7 @@ La librería de gráficos (recharts) está envuelta en componentes Wrapper propi
 ## Instrucciones de Ejecución
 
 ### Prerrequisitos
+
 - Docker y Docker Compose instalados
 
 ### Levantar el entorno completo
@@ -96,14 +100,22 @@ docker compose up --build
 
 Este comando construye y levanta ambos contenedores (backend y frontend) simultáneamente con sus redes de comunicación.
 
+Al iniciar, el backend carga automaticamente datos de demo en memoria:
+
+- Usuario administrador: `admin@example.com`
+- Password: `Str0ng!Pass#2026`
+- Catalogo inicial de libros: varios ejemplos con ISBN-13 validos y estados variados
+
+Si reinicias los contenedores, el seed se vuelve a cargar porque la persistencia es en memoria.
+
 ### URLs del sistema
 
-| Servicio | URL |
-|---|---|
-| Frontend (UI) | http://localhost:80 |
-| API REST | http://localhost:80/api |
-| Swagger UI | http://localhost:80/api/docs |
-| Backend directo | http://localhost:3000 |
+| Servicio        | URL                          |
+| --------------- | ---------------------------- |
+| Frontend (UI)   | http://localhost:80          |
+| API REST        | http://localhost:80/api      |
+| Swagger UI      | http://localhost:80/api/docs |
+| Backend directo | http://localhost:3000        |
 
 ---
 
@@ -119,22 +131,23 @@ Este comando construye y levanta ambos contenedores (backend y frontend) simult�
 
 ## Endpoints de la API
 
-| Método | Ruta | Auth | Descripción |
-|---|---|---|---|
-| POST | `/api/auth/register` | No | Registro de usuario administrador |
-| POST | `/api/auth/login` | No | Inicio de sesión (devuelve JWT) |
-| GET | `/api/books` | JWT+ADMIN | Listar libros (paginado, filtrado) |
-| GET | `/api/books/:id` | JWT+ADMIN | Obtener libro por ID |
-| POST | `/api/books` | JWT+ADMIN | Crear libro |
-| PUT | `/api/books/:id` | JWT+ADMIN | Actualizar libro |
-| DELETE | `/api/books/:id` | JWT+ADMIN | Eliminar libro |
-| PATCH | `/api/books/:id/stock` | JWT+ADMIN | Actualizar stock (delta) |
-| PATCH | `/api/books/:id/discontinue` | JWT+ADMIN | Descontinuar libro (terminal) |
-| GET | `/api/dashboard/kpis` | JWT+ADMIN | KPIs del dashboard (con filtros) |
+| Método | Ruta                         | Auth      | Descripción                        |
+| ------ | ---------------------------- | --------- | ---------------------------------- |
+| POST   | `/api/auth/register`         | No        | Registro de usuario administrador  |
+| POST   | `/api/auth/login`            | No        | Inicio de sesión (devuelve JWT)    |
+| GET    | `/api/books`                 | JWT+ADMIN | Listar libros (paginado, filtrado) |
+| GET    | `/api/books/:id`             | JWT+ADMIN | Obtener libro por ID               |
+| POST   | `/api/books`                 | JWT+ADMIN | Crear libro                        |
+| PUT    | `/api/books/:id`             | JWT+ADMIN | Actualizar libro                   |
+| DELETE | `/api/books/:id`             | JWT+ADMIN | Eliminar libro                     |
+| PATCH  | `/api/books/:id/stock`       | JWT+ADMIN | Actualizar stock (delta)           |
+| PATCH  | `/api/books/:id/discontinue` | JWT+ADMIN | Descontinuar libro (terminal)      |
+| GET    | `/api/dashboard/kpis`        | JWT+ADMIN | KPIs del dashboard (con filtros)   |
 
 ### Dashboard KPIs
+
 - **Valor Financiero Total**: Sumatoria de (precio × stock) de libros físicos
 - **Índice de Alerta**: Conteo de títulos en estado `LOW_STOCK` + `OUT_OF_STOCK`
 - **Distribución por Categoría**: Gráfico de dona
-- **Stock por Formato**: Barras agrupadas (HARDCOVER vs PAPERBACK vs EBOOK)
+- **Stock por Formato**: Barras agrupadas (HARDCOVER vs PAPERBACK)
 - **Antigüedad del Catálogo**: Histograma por año de publicación

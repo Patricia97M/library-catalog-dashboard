@@ -1,5 +1,6 @@
 import { useState, useMemo, type FormEvent } from "react";
 import FieldInput from "../../../shared/components/FieldInput";
+import Modal from "../../../shared/components/Modal";
 
 interface StockUpdateDialogProps {
   open: boolean;
@@ -60,8 +61,8 @@ export default function StockUpdateDialog({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-      <div className="bg-white rounded-lg shadow-xl max-w-md w-full mx-4 p-6">
+    <Modal open={open} onClose={handleClose} contentClassName="mx-auto max-w-md">
+      <div className="rounded-3xl border border-white/70 bg-white p-6 shadow-[0_30px_100px_rgba(15,23,42,0.25)]">
         <h2 className="text-lg font-semibold text-gray-900 mb-1">
           Actualizar Stock
         </h2>
@@ -148,6 +149,6 @@ export default function StockUpdateDialog({
           </div>
         </form>
       </div>
-    </div>
+    </Modal>
   );
 }

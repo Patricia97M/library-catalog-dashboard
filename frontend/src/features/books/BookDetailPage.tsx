@@ -1,23 +1,23 @@
-import { useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useState } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import {
   useGetBookQuery,
   useDeleteBookMutation,
   useUpdateStockMutation,
   useDiscontinueBookMutation,
-} from './booksApi'
-import BookStatusBadge from './components/BookStatusBadge'
-import StockUpdateDialog from './components/StockUpdateDialog'
-import DiscontinueDialog from './components/DiscontinueDialog'
-import ConfirmDialog from '../../shared/components/ConfirmDialog'
-import LoadingSpinner from '../../shared/components/LoadingSpinner'
-import ErrorAlert from '../../shared/components/ErrorAlert'
-import { getErrorMessage } from '../../utils/errorMessages'
-import type { StockMovement } from '../../types/api'
+} from "./booksApi";
+import BookStatusBadge from "./components/BookStatusBadge";
+import StockUpdateDialog from "./components/StockUpdateDialog";
+import ConfirmDialog from "../../shared/components/ConfirmDialog";
+import LoadingSpinner from "../../shared/components/LoadingSpinner";
+import ErrorAlert from "../../shared/components/ErrorAlert";
+import { getErrorMessage } from "../../utils/errorMessages";
+import { getFormatLabel } from "../../utils/bookFormat";
+import type { StockMovement } from "../../types/api";
 
 export default function BookDetailPage() {
-  const { id } = useParams<{ id: string }>()
-  const navigate = useNavigate()
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
 
   const {
     data: book,
@@ -25,184 +25,295 @@ export default function BookDetailPage() {
     isError,
     error,
     refetch,
-  } = useGetBookQuery(id!)
+  } = useGetBookQuery(id!);
+  const [deleteBook, { isLoading: isDeleting }] = useDeleteBookMutation();
+  const [updateStock, { isLoading: isUpdatingStock }] =
+    useUpdateStockMutation();
+  const [discontinueBook, { isLoading: isDiscontinuing }] =
+    useDiscontinueBookMutation();
 
-  const [deleteBook, { isLoading: isDeleting }] = useDeleteBookMutation()
-  const [updateStock, { isLoading: isUpdatingStock }] = useUpdateStockMutation()
-  const [discontinueBook, { isLoading: isDiscontinuing }] = useDiscontinueBookMutation()
-
-  const [showStockDialog, setShowStockDialog] = useState(false)
-  const [showDiscontinueDialog, setShowDiscontinueDialog] = useState(false)
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [stockError, setStockError] = useState<string | null>(null)
+  const [showStockDialog, setShowStockDialog] = useState(false);
+  const [showDiscontinueDialog, setShowDiscontinueDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [stockError, setStockError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [discontinueError, setDiscontinueError] = useState<string | null>(null);
 
   const handleStockUpdate = async (delta: number, reason?: string) => {
-    setStockError(null)
+    setStockError(null);
     try {
-      await updateStock({ id: id!, data: { delta, reason } }).unwrap()
-      setShowStockDialog(false)
+      await updateStock({ id: id!, data: { delta, reason } }).unwrap();
+      setShowStockDialog(false);
     } catch (err: unknown) {
-      setStockError(getErrorMessage(err, 'Error al actualizar el stock.'))
+      setStockError(getErrorMessage(err, "Error al actualizar el stock."));
     }
-  }
+  };
 
   const handleDiscontinue = async () => {
+    setDiscontinueError(null);
     try {
-      await discontinueBook(id!).unwrap()
-      setShowDiscontinueDialog(false)
-    } catch {
-      // Handled by RTK Query error state
+      await discontinueBook(id!).unwrap();
+      setShowDiscontinueDialog(false);
+    } catch (err: unknown) {
+      setDiscontinueError(
+        getErrorMessage(err, "Error al descontinuar el libro."),
+      );
     }
-  }
+  };
 
   const handleDelete = async () => {
+    setDeleteError(null);
     try {
-      await deleteBook(id!).unwrap()
-      navigate('/books')
-    } catch {
-      // Handled by RTK Query error state
+      await deleteBook(id!).unwrap();
+      navigate("/books");
+    } catch (err: unknown) {
+      setDeleteError(getErrorMessage(err, "Error al eliminar el libro."));
     }
-  }
+  };
 
-  if (isLoading) return <LoadingSpinner message="Cargando detalle del libro..." />
+  if (isLoading)
+    return <LoadingSpinner message="Cargando detalle del libro..." />;
   if (isError) {
     return (
-      <div>
-        <ErrorAlert message={getErrorMessage(error, 'Error al cargar el libro.')} onDismiss={() => refetch()} />
-        <Link to="/books" className="inline-block mt-4 text-sm text-blue-600 hover:text-blue-800">
-          &larr; Volver a Libros
+      <div className="space-y-4">
+        <ErrorAlert
+          message={getErrorMessage(error, "Error al cargar el libro.")}
+          onDismiss={() => refetch()}
+        />
+        <Link
+          to="/books"
+          className="inline-flex text-sm font-medium text-blue-700 transition hover:text-blue-900"
+        >
+          &larr; Volver a libros
         </Link>
       </div>
-    )
+    );
   }
   if (!book) {
     return (
-      <div>
+      <div className="space-y-4">
         <ErrorAlert message="Libro no encontrado." />
-        <Link to="/books" className="inline-block mt-4 text-sm text-blue-600 hover:text-blue-800">
-          &larr; Volver a Libros
+        <Link
+          to="/books"
+          className="inline-flex text-sm font-medium text-blue-700 transition hover:text-blue-900"
+        >
+          &larr; Volver a libros
         </Link>
       </div>
-    )
+    );
   }
 
-  const isDiscontinued = book.status === 'DISCONTINUED'
+  const isDiscontinued = book.status === "DISCONTINUED";
+  const isPhysical = book.stockType === "PHYSICAL";
+  const stats = [
+    { label: "ISBN", value: book.isbn },
+    { label: "Categoria", value: book.category },
+    { label: "Formato", value: getFormatLabel(book.format) },
+    {
+      label: "Tipo de stock",
+      value: book.stockType === "PHYSICAL" ? "Fisico" : "Digital",
+    },
+    {
+      label: "Stock",
+      value: book.stockType === "DIGITAL" ? "Ilimitado" : String(book.stock),
+    },
+    { label: "Precio", value: `$${Number(book.price).toFixed(2)}` },
+    {
+      label: "Publicacion",
+      value: new Date(book.publicationDate).toLocaleDateString(),
+    },
+    {
+      label: "Ingresado",
+      value: new Date(book.createdAt).toLocaleDateString(),
+    },
+    {
+      label: "Actualizado",
+      value: new Date(book.updatedAt).toLocaleDateString(),
+    },
+  ];
 
   return (
-    <div>
-      <div className="mb-6">
-        <Link to="/books" className="text-sm text-blue-600 hover:text-blue-800">
-          &larr; Volver a Libros
-        </Link>
-      </div>
+    <div className="space-y-6">
+      <Link
+        to="/books"
+        className="inline-flex text-sm font-medium text-blue-700 transition hover:text-blue-900"
+      >
+        &larr; Volver a libros
+      </Link>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-          <div className="flex-1">
-            <div className="flex items-center gap-3 mb-2">
-              <h1 className="text-2xl font-bold text-gray-900">{book.title}</h1>
-              <BookStatusBadge status={book.status} />
+      <section className="overflow-hidden rounded-[28px] border border-slate-200/80 bg-white/95 shadow-[0_18px_50px_rgba(15,23,42,0.05)]">
+        <div className="border-b border-slate-200/80 bg-gradient-to-r from-slate-950 to-slate-800 px-6 py-7 text-white sm:px-8">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="max-w-3xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-400">
+                Ficha del libro
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                  {book.title}
+                </h1>
+                <BookStatusBadge status={book.status} />
+              </div>
+              <p className="mt-3 text-sm text-slate-300">por {book.author}</p>
             </div>
-            <p className="text-sm text-gray-500 mb-4">por {book.author}</p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
-              <InfoItem label="ISBN" value={book.isbn} />
-              <InfoItem label="Categoría" value={book.category} />
-              <InfoItem label="Formato" value={book.format} />
-              <InfoItem
-                label="Tipo de Stock"
-                value={book.stockType === 'PHYSICAL' ? 'Físico' : 'Digital'}
-              />
-              <InfoItem
-                label="Stock"
-                value={book.stockType === 'DIGITAL' ? 'Ilimitado' : String(book.stock)}
-              />
-              <InfoItem label="Precio" value={`$${Number(book.price).toFixed(2)}`} />
-              <InfoItem
-                label="Fecha de Publicación"
-                value={new Date(book.publicationDate).toLocaleDateString()}
-              />
-              <InfoItem
-                label="Creado"
-                value={new Date(book.createdAt).toLocaleDateString()}
-              />
-              <InfoItem
-                label="Actualizado"
-                value={new Date(book.updatedAt).toLocaleDateString()}
-              />
+            <div className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4 lg:w-auto">
+              {[
+                {
+                  value:
+                    book.stockType === "DIGITAL" ? "∞" : String(book.stock),
+                  label: "Stock",
+                },
+                { value: book.category, label: "Categoria" },
+                {
+                  value: book.stockType === "DIGITAL" ? "Digital" : "Fisico",
+                  label: "Tipo",
+                },
+                { value: `$${Number(book.price).toFixed(2)}`, label: "Precio" },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur"
+                >
+                  <div className="text-lg font-semibold">{item.value}</div>
+                  <div className="text-[11px] uppercase tracking-[0.22em] text-slate-400">
+                    {item.label}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 mt-6 pt-4 border-t border-gray-200">
-          {!isDiscontinued && (
-            <>
-              <button
-                onClick={() => setShowStockDialog(true)}
-                className="px-4 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700"
-              >
-                Actualizar Stock
-              </button>
-              <button
-                onClick={() => setShowDiscontinueDialog(true)}
-                className="px-4 py-2 text-sm rounded-md border border-orange-300 text-orange-700 bg-white hover:bg-orange-50"
-              >
-                Descontinuar
-              </button>
-            </>
-          )}
-          <Link
-            to={`/books/${id}/edit`}
-            className="px-4 py-2 text-sm rounded-md border border-gray-300 bg-white hover:bg-gray-50 text-gray-700"
-          >
-            Editar
-          </Link>
-          <button
-            onClick={() => setShowDeleteDialog(true)}
-            className="px-4 py-2 text-sm rounded-md border border-red-300 text-red-700 bg-white hover:bg-red-50"
-          >
-            Eliminar
-          </button>
-        </div>
-      </div>
+        <div className="p-6 sm:p-8">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {stats.map((item) => (
+              <InfoItem
+                key={item.label}
+                label={item.label}
+                value={item.value}
+              />
+            ))}
+          </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Historial de Movimientos de Stock</h2>
+          <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-6">
+            {!isDiscontinued && (
+              <>
+                {isPhysical && (
+                  <button
+                    onClick={() => setShowStockDialog(true)}
+                    className="rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+                  >
+                    Actualizar stock
+                  </button>
+                )}
+
+                <button
+                  onClick={() => setShowDiscontinueDialog(true)}
+                  className="rounded-xl border border-amber-200 bg-white px-4 py-2.5 text-sm font-semibold text-amber-700 transition hover:bg-amber-50"
+                >
+                  Descontinuar
+                </button>
+              </>
+            )}
+            <Link
+              to={`/books/${id}/edit`}
+              className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              Editar
+            </Link>
+            {!isDiscontinued && (
+              <button
+                onClick={() => setShowDeleteDialog(true)}
+                className="rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-50"
+              >
+                Eliminar
+              </button>
+            )}
+          </div>
+
+          {(deleteError || discontinueError) && (
+            <div className="mt-6 space-y-3">
+              {deleteError && (
+                <ErrorAlert
+                  message={deleteError}
+                  onDismiss={() => setDeleteError(null)}
+                />
+              )}
+              {discontinueError && (
+                <ErrorAlert
+                  message={discontinueError}
+                  onDismiss={() => setDiscontinueError(null)}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section className="rounded-[28px] border border-slate-200/80 bg-white/95 p-6 shadow-[0_18px_50px_rgba(15,23,42,0.05)]">
+        <div className="mb-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+            Historial
+          </p>
+          <h2 className="mt-1 text-lg font-semibold tracking-tight text-slate-900">
+            Movimientos de stock
+          </h2>
+        </div>
 
         {!book.recentMovements || book.recentMovements.length === 0 ? (
-          <p className="text-sm text-gray-500 py-4 text-center">No hay movimientos de stock registrados.</p>
+          <p className="py-8 text-center text-sm text-slate-500">
+            No hay movimientos de stock registrados.
+          </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Fecha</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Cambio</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Stock Anterior</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Nuevo Stock</th>
-                  <th className="text-left px-4 py-3 font-medium text-gray-600">Motivo</th>
+              <thead className="bg-slate-50">
+                <tr className="border-b border-slate-200">
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">
+                    Fecha
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">
+                    Cambio
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">
+                    Stock previo
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">
+                    Nuevo stock
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-600">
+                    Motivo
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {book.recentMovements.map((movement: StockMovement) => (
-                  <tr key={movement.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="px-4 py-3 text-gray-600 whitespace-nowrap">
+                  <tr
+                    key={movement.id}
+                    className="border-b border-slate-100 transition hover:bg-slate-50/80"
+                  >
+                    <td className="whitespace-nowrap px-4 py-3 text-slate-600">
                       {new Date(movement.createdAt).toLocaleString()}
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`font-medium ${
-                          movement.delta > 0 ? 'text-green-600' : 'text-red-600'
-                        }`}
+                        className={`font-semibold ${movement.delta > 0 ? "text-emerald-600" : "text-rose-600"}`}
                       >
-                        {movement.delta > 0 ? '+' : ''}
+                        {movement.delta > 0 ? "+" : ""}
                         {movement.delta}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-gray-700">{movement.previousStock}</td>
-                    <td className="px-4 py-3 text-gray-700">{movement.newStock}</td>
-                    <td className="px-4 py-3 text-gray-500 max-w-[200px] truncate">
-                      {movement.reason || '—'}
+                    <td className="px-4 py-3 text-slate-600">
+                      {movement.previousStock}
+                    </td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {movement.newStock}
+                    </td>
+                    <td className="max-w-[260px] px-4 py-3 text-slate-500">
+                      <span className="block truncate">
+                        {movement.reason || "—"}
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -210,7 +321,7 @@ export default function BookDetailPage() {
             </table>
           </div>
         )}
-      </div>
+      </section>
 
       <StockUpdateDialog
         open={showStockDialog}
@@ -219,44 +330,63 @@ export default function BookDetailPage() {
         stockType={book.stockType}
         onConfirm={handleStockUpdate}
         onCancel={() => {
-          setShowStockDialog(false)
-          setStockError(null)
+          setShowStockDialog(false);
+          setStockError(null);
         }}
         loading={isUpdatingStock}
         error={stockError}
       />
 
-      <DiscontinueDialog
+      <ConfirmDialog
         open={showDiscontinueDialog}
-        bookTitle={book.title}
+        title="Descontinuar libro"
+        message={
+          <span>
+            ¿Estas seguro de que quieres descontinuar{" "}
+            <strong>{book.title}</strong>? Esta accion no se puede deshacer.
+          </span>
+        }
+        errorMessage={discontinueError ?? undefined}
+        confirmLabel="Descontinuar"
+        confirmVariant="danger"
         onConfirm={handleDiscontinue}
-        onCancel={() => setShowDiscontinueDialog(false)}
+        onCancel={() => {
+          setShowDiscontinueDialog(false);
+          setDiscontinueError(null);
+        }}
         loading={isDiscontinuing}
       />
 
       <ConfirmDialog
         open={showDeleteDialog}
-        title="Eliminar Libro"
+        title="Eliminar libro"
         message={
           <span>
-            ¿Estás seguro de que querés eliminar <strong>{book.title}</strong>? Esta acción no se puede deshacer.
+            ¿Estas seguro de que quieres eliminar <strong>{book.title}</strong>?
+            Esta accion no se puede deshacer.
           </span>
         }
+        errorMessage={deleteError ?? undefined}
         confirmLabel="Eliminar"
         confirmVariant="danger"
         onConfirm={handleDelete}
-        onCancel={() => setShowDeleteDialog(false)}
+        onCancel={() => {
+          setShowDeleteDialog(false);
+          setDeleteError(null);
+        }}
         loading={isDeleting}
       />
     </div>
-  )
+  );
 }
 
 function InfoItem({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <dt className="text-xs font-medium text-gray-400 uppercase tracking-wider">{label}</dt>
-      <dd className="mt-0.5 text-gray-900 font-medium">{value}</dd>
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+      <dt className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+        {label}
+      </dt>
+      <dd className="mt-2 text-sm font-medium text-slate-900">{value}</dd>
     </div>
-  )
+  );
 }

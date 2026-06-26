@@ -28,6 +28,15 @@ export class DigitalStockError extends DomainError {
   }
 }
 
+export class InvalidFormatForStockTypeError extends DomainError {
+  public readonly code = 'FORMAT_STOCKTYPE_MISMATCH';
+  public readonly statusCode = 400;
+
+  constructor() {
+    super('Format is not compatible with the book stock type');
+  }
+}
+
 export class InsufficientStockError extends DomainError {
   public readonly code = 'INSUFFICIENT_STOCK';
   public readonly statusCode = 400;
@@ -107,6 +116,13 @@ export class Book {
   static create(params: CreateBookParams): Book {
     const isbn = ISBN.create(params.isbn);
     const bookId = BookId.generate();
+
+    if (params.stockType === StockType.DIGITAL && params.format !== Format.EBOOK) {
+      throw new InvalidFormatForStockTypeError();
+    }
+    if (params.stockType === StockType.PHYSICAL && params.format === Format.EBOOK) {
+      throw new InvalidFormatForStockTypeError();
+    }
 
     let stock: Stock;
     let price: Price;
@@ -193,6 +209,12 @@ export class Book {
       this.category = params.category;
     }
     if (params.format !== undefined) {
+      if (this.stockType === StockType.DIGITAL && params.format !== Format.EBOOK) {
+        throw new InvalidFormatForStockTypeError();
+      }
+      if (this.stockType === StockType.PHYSICAL && params.format === Format.EBOOK) {
+        throw new InvalidFormatForStockTypeError();
+      }
       this.format = params.format;
     }
     if (params.publicationDate !== undefined) {

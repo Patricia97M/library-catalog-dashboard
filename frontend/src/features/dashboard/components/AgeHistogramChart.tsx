@@ -1,4 +1,4 @@
-import BarChartWrapper from '../../../shared/charts/BarChartWrapper'
+import LineChartWrapper from '../../../shared/charts/LineChartWrapper'
 import type { AgeItem } from '../../../types/api'
 import { selectAgeChartData } from '../dashboardSelectors'
 
@@ -10,10 +10,11 @@ export default function AgeHistogramChart({ data }: AgeHistogramChartProps) {
   const chartData = selectAgeChartData(data)
 
   return (
-    <BarChartWrapper
+    <LineChartWrapper
       data={chartData}
-      title="Libros por Año de Publicación"
+      title="Distribución de Antigüedad"
       color="#8b5cf6"
+      emptyMessage="No hay fechas de publicación suficientes para mostrar la antigüedad del catálogo."
     />
   )
 }

@@ -4,17 +4,15 @@ import { useGetBookQuery, useUpdateBookMutation } from "./booksApi";
 import ErrorAlert from "../../shared/components/ErrorAlert";
 import FieldInput from "../../shared/components/FieldInput";
 import FieldSelect from "../../shared/components/FieldSelect";
+import DatePickerField from "../../shared/components/DatePickerField";
 import { getErrorMessage } from "../../utils/errorMessages";
+import {
+  DIGITAL_FORMAT_OPTIONS,
+  PHYSICAL_FORMAT_OPTIONS,
+} from "../../utils/bookFormat";
 import LoadingSpinner from "../../shared/components/LoadingSpinner";
 import { Format } from "../../types/api";
 import type { Format as FormatType } from "../../types/api";
-
-const FORMATS: { value: string; label: string }[] = Object.values(Format).map(
-  (f) => ({
-    value: f,
-    label: f === "EBOOK" ? "Digital" : f.charAt(0) + f.slice(1).toLowerCase(),
-  }),
-);
 
 interface FormErrors {
   title?: string;
@@ -58,19 +56,23 @@ export default function BookEditPage() {
     }
   }, [book]);
 
+  const isPhysical = book?.stockType === "PHYSICAL";
+  const isDigital = book?.stockType === "DIGITAL";
+  const formatOptions = isPhysical ? PHYSICAL_FORMAT_OPTIONS : DIGITAL_FORMAT_OPTIONS;
+
   const validate = (): FormErrors => {
     const errs: FormErrors = {};
-    if (!title.trim()) errs.title = "El título es obligatorio";
+    if (!title.trim()) errs.title = "El titulo es obligatorio";
     if (!author.trim()) errs.author = "El autor es obligatorio";
-    if (!category.trim()) errs.category = "La categoría es obligatoria";
+    if (!category.trim()) errs.category = "La categoria es obligatoria";
 
     const priceNum = Number(price);
     if (!price || !Number.isFinite(priceNum) || priceNum <= 0) {
-      errs.price = "El precio debe ser un número positivo";
+      errs.price = "El precio debe ser un numero positivo";
     }
 
     if (!publicationDate) {
-      errs.publicationDate = "La fecha de publicación es obligatoria";
+      errs.publicationDate = "La fecha de publicacion es obligatoria";
     }
 
     return errs;
@@ -113,49 +115,51 @@ export default function BookEditPage() {
   if (isLoadingBook) return <LoadingSpinner message="Cargando libro..." />;
   if (isBookError) {
     return (
-      <div className="max-w-2xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <ErrorAlert
           message={getErrorMessage(bookError, "Error al cargar el libro.")}
         />
         <Link
           to="/books"
-          className="inline-block mt-4 text-sm text-blue-600 hover:text-blue-800"
+          className="inline-flex text-sm font-medium text-blue-700 transition hover:text-blue-900"
         >
-          &larr; Volver a Libros
+          &larr; Volver a libros
         </Link>
       </div>
     );
   }
   if (!book) {
     return (
-      <div className="max-w-2xl mx-auto">
+      <div className="mx-auto max-w-3xl space-y-4">
         <ErrorAlert message="Libro no encontrado." />
         <Link
           to="/books"
-          className="inline-block mt-4 text-sm text-blue-600 hover:text-blue-800"
+          className="inline-flex text-sm font-medium text-blue-700 transition hover:text-blue-900"
         >
-          &larr; Volver a Libros
+          &larr; Volver a libros
         </Link>
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <div className="mb-6">
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div>
         <Link
           to={`/books/${id}`}
-          className="text-sm text-blue-600 hover:text-blue-800"
+          className="inline-flex text-sm font-medium text-blue-700 transition hover:text-blue-900"
         >
-          &larr; Volver al Detalle
+          &larr; Volver al detalle
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900 mt-2">Editar Libro</h1>
-        <p className="text-sm text-gray-500 mt-1">{book.title}</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900">
+          Editar libro
+        </h1>
+        <p className="mt-2 text-sm text-slate-600">{book.title}</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <section className="rounded-[28px] border border-slate-200/80 bg-white/95 p-6 shadow-[0_18px_50px_rgba(15,23,42,0.05)] sm:p-8">
         {errors.general && (
-          <div className="mb-4">
+          <div className="mb-5">
             <ErrorAlert
               message={errors.general}
               onDismiss={() =>
@@ -165,26 +169,28 @@ export default function BookEditPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <FieldInput
-            name="title"
-            label="Título"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            error={errors.title}
-            disabled={isUpdating}
-            required
-          />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <FieldInput
+              name="title"
+              label="Titulo"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              error={errors.title}
+              disabled={isUpdating}
+              required
+            />
 
-          <FieldInput
-            name="author"
-            label="Autor"
-            value={author}
-            onChange={(e) => setAuthor(e.target.value)}
-            error={errors.author}
-            disabled={isUpdating}
-            required
-          />
+            <FieldInput
+              name="author"
+              label="Autor"
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+              error={errors.author}
+              disabled={isUpdating}
+              required
+            />
+          </div>
 
           <FieldInput
             name="isbn"
@@ -192,55 +198,49 @@ export default function BookEditPage() {
             value={book.isbn}
             onChange={() => {}}
             readOnly
-            helpText="El ISBN no se puede modificar después de la creación"
+            helpText="El ISBN no se puede modificar despues de la creacion"
           />
 
-          <FieldInput
-            name="category"
-            label="Categoría"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            error={errors.category}
-            disabled={isUpdating}
-            required
-          />
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <FieldInput
+              name="category"
+              label="Categoria"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              error={errors.category}
+              disabled={isUpdating}
+              required
+            />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <FieldSelect
               name="format"
               label="Formato"
               value={format}
               onChange={(val) => setFormat(val as FormatType)}
-              options={FORMATS}
-              disabled={isUpdating}
+              options={formatOptions}
+              disabled={isUpdating || isDigital}
               required
-            />
-            <FieldInput
-              name="stockType"
-              label="Tipo de Stock"
-              value={book.stockType === "PHYSICAL" ? "Físico" : "Digital"}
-              onChange={() => {}}
-              readOnly
-              helpText="El tipo de stock no se puede modificar después de la creación"
+              helpText={
+                isPhysical
+                  ? "En libros físicos solo se puede alternar entre tapa dura y tapa blanda."
+                  : "Los libros digitales mantienen formato E-book."
+              }
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <FieldInput
-              name="price"
-              label="Precio ($)"
-              type="number"
-              value={price}
-              onChange={(e) => setPrice(e.target.value)}
-              error={errors.price}
-              disabled={isUpdating}
-              step="0.01"
-              min="0.01"
-              required
+              name="stockType"
+              label="Tipo de stock"
+              value={book.stockType === "PHYSICAL" ? "Fisico" : "Digital"}
+              onChange={() => {}}
+              readOnly
+              helpText="El tipo de stock no se puede modificar despues de la creacion"
             />
+
             <FieldInput
               name="stock"
-              label="Stock Actual"
+              label="Stock actual"
               value={
                 book.stockType === "DIGITAL"
                   ? "Ilimitado (Digital)"
@@ -250,40 +250,52 @@ export default function BookEditPage() {
               readOnly
               helpText={
                 book.stockType === "PHYSICAL"
-                  ? 'Usa "Actualizar Stock" en la página de detalle para modificarlo.'
-                  : ""
+                  ? 'Usa "Actualizar stock" en la pagina de detalle para modificarlo.'
+                  : undefined
               }
             />
           </div>
 
           <FieldInput
+            name="price"
+            label="Precio ($)"
+            type="number"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            error={errors.price}
+            disabled={isUpdating}
+            step="0.01"
+            min="0.01"
+            required
+          />
+
+          <DatePickerField
             name="publicationDate"
-            label="Fecha de Publicación"
-            type="date"
+            label="Fecha de publicacion"
             value={publicationDate}
-            onChange={(e) => setPublicationDate(e.target.value)}
+            onChange={setPublicationDate}
             error={errors.publicationDate}
             disabled={isUpdating}
             required
           />
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
             <Link
               to={`/books/${id}`}
-              className="px-4 py-2 text-sm rounded-md border border-gray-300 bg-white hover:bg-gray-50"
+              className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               Cancelar
             </Link>
             <button
               type="submit"
               disabled={isUpdating}
-              className="px-4 py-2 text-sm rounded-md text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+              className="inline-flex items-center justify-center rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isUpdating ? "Guardando..." : "Guardar Cambios"}
+              {isUpdating ? "Guardando..." : "Guardar cambios"}
             </button>
           </div>
         </form>
-      </div>
+      </section>
     </div>
   );
 }

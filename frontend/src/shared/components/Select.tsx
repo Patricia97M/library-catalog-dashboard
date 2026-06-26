@@ -4,178 +4,181 @@ import {
   useEffect,
   useCallback,
   type KeyboardEvent,
-} from 'react'
+} from "react";
 
 export interface SelectOption {
-  value: string
-  label: string
+  value: string;
+  label: string;
 }
 
 interface SelectProps {
-  value: string
-  onChange: (value: string) => void
-  options: SelectOption[]
-  placeholder?: string
-  disabled?: boolean
-  className?: string
-  error?: boolean
-  id?: string
-  name?: string
-  'aria-label'?: string
+  value: string;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+  placeholder?: string;
+  disabled?: boolean;
+  className?: string;
+  error?: boolean;
+  id?: string;
+  name?: string;
+  "aria-label"?: string;
 }
 
 const TRIGGER_BASE =
-  'flex items-center justify-between gap-2 px-3 py-2 border rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed'
+  "flex items-center justify-between gap-2 rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400";
 
 export default function Select({
   value,
   onChange,
   options,
-  placeholder = 'Seleccionar...',
+  placeholder = "Seleccionar...",
   disabled = false,
-  className = '',
+  className = "",
   error = false,
   id,
   name,
-  'aria-label': ariaLabel,
+  "aria-label": ariaLabel,
 }: SelectProps) {
-  const [open, setOpen] = useState(false)
-  const [flipUp, setFlipUp] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const listRef = useRef<HTMLUListElement>(null)
-  const [highlightedIndex, setHighlightedIndex] = useState(-1)
+  const [open, setOpen] = useState(false);
+  const [flipUp, setFlipUp] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
 
-  const selectedOption = options.find((opt) => opt.value === value)
-  const selectedLabel = selectedOption?.label ?? ''
+  const selectedOption = options.find((opt) => opt.value === value);
+  const selectedLabel = selectedOption?.label ?? "";
 
   /* ── click outside ────────────────────────────────── */
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
 
     const handleClick = (e: MouseEvent) => {
       if (
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
       ) {
-        setOpen(false)
+        setOpen(false);
       }
-    }
+    };
 
     const timer = setTimeout(() => {
-      document.addEventListener('mousedown', handleClick)
-    }, 0)
+      document.addEventListener("mousedown", handleClick);
+    }, 0);
 
     return () => {
-      clearTimeout(timer)
-      document.removeEventListener('mousedown', handleClick)
-    }
-  }, [open])
+      clearTimeout(timer);
+      document.removeEventListener("mousedown", handleClick);
+    };
+  }, [open]);
 
   /* ── close on outside scroll ──────────────────────── */
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
 
     const handleScroll = (e: Event) => {
       if (
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
       ) {
-        setOpen(false)
+        setOpen(false);
       }
-    }
+    };
 
-    window.addEventListener('scroll', handleScroll, { passive: true, capture: true })
-    return () => window.removeEventListener('scroll', handleScroll, { capture: true })
-  }, [open])
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+      capture: true,
+    });
+    return () =>
+      window.removeEventListener("scroll", handleScroll, { capture: true });
+  }, [open]);
 
   /* ── estimate flip direction before paint ─────────── */
   useEffect(() => {
-    if (!open || !containerRef.current) return
+    if (!open || !containerRef.current) return;
 
-    const triggerRect = containerRef.current.getBoundingClientRect()
-    const spaceBelow = window.innerHeight - triggerRect.bottom - 8
-    const estimatedHeight = Math.min(options.length, 8) * 36 + 16
+    const triggerRect = containerRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - triggerRect.bottom - 8;
+    const estimatedHeight = Math.min(options.length, 8) * 36 + 16;
 
-    setFlipUp(spaceBelow < estimatedHeight && triggerRect.top > spaceBelow)
-  }, [open, options.length])
+    setFlipUp(spaceBelow < estimatedHeight && triggerRect.top > spaceBelow);
+  }, [open, options.length]);
 
   /* ── reset / set initial highlight ────────────────── */
   useEffect(() => {
     if (open) {
-      const idx = options.findIndex((opt) => opt.value === value)
-      setHighlightedIndex(idx >= 0 ? idx : 0)
+      const idx = options.findIndex((opt) => opt.value === value);
+      setHighlightedIndex(idx >= 0 ? idx : 0);
     } else {
-      setHighlightedIndex(-1)
+      setHighlightedIndex(-1);
     }
-  }, [open, options, value])
+  }, [open, options, value]);
 
   /* ── scroll highlighted into view ─────────────────── */
   useEffect(() => {
-    if (!open || !listRef.current) return
+    if (!open || !listRef.current) return;
     const item = listRef.current.children[highlightedIndex] as
       | HTMLElement
-      | undefined
-    item?.scrollIntoView({ block: 'nearest' })
-  }, [highlightedIndex, open])
+      | undefined;
+    item?.scrollIntoView({ block: "nearest" });
+  }, [highlightedIndex, open]);
 
   /* ── select handler ───────────────────────────────── */
   const handleSelect = useCallback(
     (optValue: string) => {
-      onChange(optValue)
-      setOpen(false)
+      onChange(optValue);
+      setOpen(false);
     },
     [onChange],
-  )
+  );
 
   /* ── keyboard navigation ──────────────────────────── */
   const handleKeyDown = (e: KeyboardEvent) => {
     if (!open) {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
-        e.preventDefault()
-        setOpen(true)
+      if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") {
+        e.preventDefault();
+        setOpen(true);
       }
-      return
+      return;
     }
 
     switch (e.key) {
-      case 'Escape':
-        e.preventDefault()
-        setOpen(false)
-        break
-      case 'ArrowDown':
-        e.preventDefault()
+      case "Escape":
+        e.preventDefault();
+        setOpen(false);
+        break;
+      case "ArrowDown":
+        e.preventDefault();
         setHighlightedIndex((prev) =>
           prev < options.length - 1 ? prev + 1 : 0,
-        )
-        break
-      case 'ArrowUp':
-        e.preventDefault()
+        );
+        break;
+      case "ArrowUp":
+        e.preventDefault();
         setHighlightedIndex((prev) =>
           prev > 0 ? prev - 1 : options.length - 1,
-        )
-        break
-      case 'Enter':
-      case ' ':
-        e.preventDefault()
+        );
+        break;
+      case "Enter":
+      case " ":
+        e.preventDefault();
         if (highlightedIndex >= 0 && highlightedIndex < options.length) {
-          handleSelect(options[highlightedIndex].value)
+          handleSelect(options[highlightedIndex].value);
         }
-        break
-      case 'Tab':
-        setOpen(false)
-        break
+        break;
+      case "Tab":
+        setOpen(false);
+        break;
     }
-  }
+  };
 
   /* ── style helpers ────────────────────────────────── */
-  const triggerBorder = error ? 'border-red-500' : 'border-gray-300'
-  const triggerFocus = open ? 'ring-2 ring-blue-500 border-blue-500' : ''
-  const triggerColor =
-    disabled
-      ? 'text-gray-400'
-      : selectedLabel
-        ? 'text-gray-900'
-        : 'text-gray-400'
+  const triggerBorder = error ? "border-rose-300" : "border-slate-200";
+  const triggerFocus = open ? "border-blue-500 ring-4 ring-blue-500/10" : "";
+  const triggerColor = disabled
+    ? "text-slate-400"
+    : selectedLabel
+      ? "text-slate-900"
+      : "text-slate-400";
 
   return (
     <div
@@ -189,7 +192,7 @@ export default function Select({
         name={name}
         disabled={disabled}
         onClick={() => setOpen((prev) => !prev)}
-        className={`${TRIGGER_BASE} ${triggerBorder} ${triggerFocus} ${triggerColor}`}
+        className={`w-full ${TRIGGER_BASE} ${triggerBorder} ${triggerFocus} ${triggerColor}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
@@ -197,7 +200,7 @@ export default function Select({
         <span className="truncate">{selectedLabel || placeholder}</span>
         <svg
           className={`w-4 h-4 text-gray-400 shrink-0 transition-transform ${
-            open ? 'rotate-180' : ''
+            open ? "rotate-180" : ""
           }`}
           fill="none"
           stroke="currentColor"
@@ -214,19 +217,19 @@ export default function Select({
 
       {open && (
         <div
-          className={`absolute z-50 w-full bg-white border border-gray-200 rounded-md shadow-lg ${
-            flipUp ? 'bottom-full mb-1' : 'top-full mt-1'
+          className={`absolute z-50 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_18px_60px_rgba(15,23,42,0.14)] ${
+            flipUp ? "bottom-full mb-1" : "top-full mt-1"
           }`}
         >
           {options.length === 0 ? (
-            <div className="px-3 py-4 text-sm text-gray-400 text-center">
+            <div className="px-3 py-4 text-center text-sm text-slate-400">
               Sin opciones
             </div>
           ) : (
             <ul
               ref={listRef}
               role="listbox"
-              className="max-h-60 overflow-auto py-1"
+              className="max-h-60 overflow-auto py-1.5"
               tabIndex={-1}
             >
               {options.map((opt, idx) => (
@@ -236,15 +239,13 @@ export default function Select({
                   aria-selected={opt.value === value}
                   onClick={() => handleSelect(opt.value)}
                   onMouseEnter={() => setHighlightedIndex(idx)}
-                  className={`px-3 py-2 text-sm cursor-pointer ${
-                    idx === highlightedIndex
-                      ? 'bg-blue-50 text-blue-700'
-                      : ''
+                  className={`cursor-pointer px-3.5 py-2.5 text-sm transition ${
+                    idx === highlightedIndex ? "bg-blue-50 text-blue-700" : ""
                   } ${
                     opt.value === value
-                      ? 'bg-blue-100 font-medium'
-                      : 'text-gray-900'
-                  } hover:bg-blue-50`}
+                      ? "bg-blue-100 font-medium"
+                      : "text-slate-900"
+                  } hover:bg-slate-50`}
                 >
                   {opt.label}
                 </li>
@@ -254,5 +255,5 @@ export default function Select({
         </div>
       )}
     </div>
-  )
+  );
 }

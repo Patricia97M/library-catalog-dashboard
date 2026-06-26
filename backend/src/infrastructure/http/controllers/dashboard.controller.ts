@@ -4,10 +4,14 @@ import {
   ApiOperation,
   ApiBearerAuth,
   ApiQuery,
+  ApiOkResponse,
+  ApiUnauthorizedResponse,
+  ApiForbiddenResponse,
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { AdminGuard } from '../guards/admin.guard';
-import type { DashboardKPIsDto } from '../../../application/dashboard/dtos/dashboard-kpis.dto';
+import { DashboardKPIsDto } from '../../../application/dashboard/dtos/dashboard-kpis.dto';
+import { ProblemDetailsDto } from '../../../application/common/dtos/problem-details.dto';
 
 @ApiTags('Dashboard')
 @ApiBearerAuth()
@@ -30,6 +34,9 @@ export class DashboardController {
   @ApiQuery({ name: 'category', required: false })
   @ApiQuery({ name: 'priceMin', required: false, type: Number })
   @ApiQuery({ name: 'priceMax', required: false, type: Number })
+  @ApiOkResponse({ type: DashboardKPIsDto })
+  @ApiUnauthorizedResponse({ type: ProblemDetailsDto })
+  @ApiForbiddenResponse({ type: ProblemDetailsDto })
   async getKPIs(
     @Query('author') author?: string,
     @Query('category') category?: string,

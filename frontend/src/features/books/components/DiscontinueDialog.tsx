@@ -3,6 +3,7 @@ import ConfirmDialog from '../../../shared/components/ConfirmDialog'
 interface DiscontinueDialogProps {
   open: boolean
   bookTitle: string
+  errorMessage?: string
   onConfirm: () => void
   onCancel: () => void
   loading?: boolean
@@ -11,6 +12,7 @@ interface DiscontinueDialogProps {
 export default function DiscontinueDialog({
   open,
   bookTitle,
+  errorMessage,
   onConfirm,
   onCancel,
   loading = false,
@@ -18,13 +20,14 @@ export default function DiscontinueDialog({
   return (
     <ConfirmDialog
       open={open}
-      title="Descontinuar Libro"
+      title="Descontinuar libro"
       message={
         <span>
-          ¿Estás seguro de que querés descontinuar <strong>{bookTitle}</strong>? Esta acción marcará el
-          libro como descontinuado y no se puede deshacer.
+          ¿Estás seguro de que quieres descontinuar <strong>{bookTitle}</strong>? Esta acción marcará el libro
+          como descontinuado y no se puede deshacer.
         </span>
       }
+      errorMessage={errorMessage}
       confirmLabel="Descontinuar"
       confirmVariant="danger"
       onConfirm={onConfirm}

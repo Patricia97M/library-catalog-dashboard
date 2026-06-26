@@ -10,6 +10,7 @@ interface FieldSelectProps {
   disabled?: boolean
   required?: boolean
   className?: string
+  helpText?: string
 }
 
 export default function FieldSelect({
@@ -22,10 +23,11 @@ export default function FieldSelect({
   disabled = false,
   required = false,
   className = '',
+  helpText,
 }: FieldSelectProps) {
   return (
     <div className={className}>
-      <label htmlFor={name} className="block text-sm font-medium text-gray-700 mb-1">
+      <label htmlFor={name} className="mb-1.5 block text-sm font-medium text-slate-700">
         {label}
         {required && ' *'}
       </label>
@@ -39,7 +41,8 @@ export default function FieldSelect({
         error={!!error}
         aria-label={label}
       />
-      {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+      {helpText && <p className="mt-1.5 text-xs text-slate-500">{helpText}</p>}
+      {error && <p className="mt-1.5 text-xs font-medium text-rose-600">{error}</p>}
     </div>
   )
 }

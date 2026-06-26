@@ -36,14 +36,14 @@ export default function FieldInput({
   className = '',
 }: FieldInputProps) {
   const baseClass =
-    'w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500'
-  const disabledClass = 'disabled:bg-gray-100 disabled:cursor-not-allowed'
+    'w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10'
+  const disabledClass = 'disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed'
 
   const borderClass = readOnly
-    ? 'border-gray-300 bg-gray-100 text-gray-500 cursor-not-allowed'
+    ? 'border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed'
     : error
-      ? 'border-red-500'
-      : 'border-gray-300'
+      ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10'
+      : 'border-slate-200'
 
   const inputClass = `${baseClass} ${disabledClass} ${borderClass} ${className}`
 
@@ -66,13 +66,13 @@ export default function FieldInput({
 
   return (
     <div>
-      <label htmlFor={name} className="block text-sm font-medium text-gray-700 mb-1">
+      <label htmlFor={name} className="mb-1.5 block text-sm font-medium text-slate-700">
         {label}
         {required && ' *'}
       </label>
       {input}
-      {helpText && <p className="text-gray-400 text-xs mt-1">{helpText}</p>}
-      {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+      {helpText && <p className="mt-1.5 text-xs text-slate-500">{helpText}</p>}
+      {error && <p className="mt-1.5 text-xs font-medium text-rose-600">{error}</p>}
     </div>
   )
 }

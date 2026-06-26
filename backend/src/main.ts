@@ -26,9 +26,12 @@ async function bootstrap() {
   const config = new DocumentBuilder()
     .setTitle('Sistema de Gestión de Catálogo')
     .setDescription(
-      'API para gestión de catálogo de libros con dashboard analítico',
+      'API para gestión de catálogo de libros con dashboard analítico, autenticación JWT y operaciones de inventario.',
     )
     .setVersion('1.0')
+    .setContact('Patri', 'http://localhost:5173', 'patri@example.com')
+    .setLicense('MIT', 'https://opensource.org/licenses/MIT')
+    .addServer('http://localhost:3000', 'Desarrollo local')
     .addBearerAuth()
     .build();
 
